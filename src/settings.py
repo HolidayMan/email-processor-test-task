@@ -2,10 +2,11 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 from urllib.parse import quote_plus
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from src.enums import KafkaAutoOffsetReset, LLMProvider
 
 
 class AppSettings(BaseSettings):
@@ -29,7 +30,7 @@ class AppSettings(BaseSettings):
     KAFKA_SUMMARY_TOPIC: str
     KAFKA_CLASSIFICATION_TOPIC: str
     KAFKA_CONSUMER_GROUP: str
-    KAFKA_AUTO_OFFSET_RESET: Literal["earliest", "latest"]
+    KAFKA_AUTO_OFFSET_RESET: KafkaAutoOffsetReset
     KAFKA_MAX_POLL_RECORDS: int
     KAFKA_POLL_TIMEOUT_MS: int
     KAFKA_PUBLISH_TIMEOUT_SECONDS: int
@@ -37,7 +38,7 @@ class AppSettings(BaseSettings):
 
     BLOB_ROOT: str
 
-    LLM_PROVIDER: str
+    LLM_PROVIDER: LLMProvider = LLMProvider.OPENAI
     OPENAI_API_KEY: str
     OPENAI_MODEL: str
     OPENAI_BASE_URL: str | None

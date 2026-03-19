@@ -2,6 +2,7 @@
 
 import pytest
 
+from src.enums import ClassificationLabel
 from src.llm import LLMClient
 from src.models import AIProcessingResult, EmailMessage
 from src.processing import EmailProcessor
@@ -20,7 +21,7 @@ class StubLLMClient(LLMClient):
         """Return a deterministic result."""
         self.last_email = email
         self.last_body = body
-        return AIProcessingResult(classification="important", summary="Short summary.")
+        return AIProcessingResult(classification=ClassificationLabel.IMPORTANT, summary="Short summary.")
 
 
 @pytest.mark.unit
@@ -45,7 +46,7 @@ def test_email_processor_runs_langgraph_pipeline(tmp_path) -> None:
         )
     )
 
-    assert result.classification == "important"
+    assert result.classification is ClassificationLabel.IMPORTANT
     assert result.summary == "Short summary."
     assert llm_client.last_email is not None
     assert llm_client.last_email.subject == "Hello"

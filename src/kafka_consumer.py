@@ -161,7 +161,7 @@ class KafkaConsumerRunner:
 
         self._consumer.commit(
             {
-                partition: OffsetAndMetadata(offset, "", None)
+                partition: OffsetAndMetadata(offset, "", -1)
                 for partition, offset in offsets.items()
             }
         )

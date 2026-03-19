@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from src.enums import KafkaAutoOffsetReset, LLMProvider
 from src.settings import AppSettings
 
 
@@ -22,13 +23,13 @@ def test_settings_parse_connection_fields() -> None:
         KAFKA_SUMMARY_TOPIC="summary",
         KAFKA_CLASSIFICATION_TOPIC="classification",
         KAFKA_CONSUMER_GROUP="group",
-        KAFKA_AUTO_OFFSET_RESET="earliest",
+        KAFKA_AUTO_OFFSET_RESET=KafkaAutoOffsetReset.EARLIEST,
         KAFKA_MAX_POLL_RECORDS=5,
         KAFKA_POLL_TIMEOUT_MS=250,
         KAFKA_PUBLISH_TIMEOUT_SECONDS=10,
         KAFKA_TOPIC_PARTITIONS=1,
         BLOB_ROOT="./blobs",
-        LLM_PROVIDER="openai",
+        LLM_PROVIDER=LLMProvider.OPENAI,
         OPENAI_API_KEY="test-key",
         OPENAI_MODEL="gpt-4.1-mini",
         OPENAI_BASE_URL="",

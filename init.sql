@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS email_processing_results (
     body_path TEXT,
     classification TEXT,
     summary TEXT,
-    status TEXT NOT NULL CHECK (status IN ('processed', 'failed')),
+    status TEXT NOT NULL CHECK (status IN ('pending_publish', 'completed', 'failed')),
     error TEXT,
     processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

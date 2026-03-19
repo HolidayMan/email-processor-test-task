@@ -4,17 +4,15 @@ from abc import ABC, abstractmethod
 
 from openai import OpenAI
 
+from src.enums import ClassificationLabel, LLMProvider
 from src.models import AIProcessingResult, EmailMessage
 from src.settings import AppSettings
 
 
-SYSTEM_PROMPT = """You process incoming emails for downstream systems.
+CLASSIFICATION_BULLETS = "\n".join(f"- {label.value}" for label in ClassificationLabel)
+SYSTEM_PROMPT = f"""You process incoming emails for downstream systems.
 Classify each email into exactly one of these labels:
-- important
-- promotional
-- notification
-- spam
-- other
+{CLASSIFICATION_BULLETS}
 
 Also produce a short 1-3 sentence summary.
 Return only structured data that matches the provided schema."""
@@ -66,8 +64,7 @@ class OpenAILLMClient(LLMClient):
 
 def build_llm_client(settings: AppSettings) -> LLMClient:
     """Build the configured LLM client."""
-    provider = settings.LLM_PROVIDER.lower()
-    if provider != "openai":
+    if settings.LLM_PROVIDER is not LLMProvider.OPENAI:
         raise ValueError(f"Unsupported LLM provider: {settings.LLM_PROVIDER}")
 
     return OpenAILLMClient(

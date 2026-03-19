@@ -80,16 +80,23 @@ def _create_topics(bootstrap_servers: str, topic_names: list[str], partitions: i
 def _print_connection_hints(postgres_url: str, kafka_bootstrap: str, settings: AppSettings) -> None:
     """Print effective local environment values."""
     parsed = urlparse(postgres_url)
+    values = {
+        "POSTGRES_HOST": parsed.hostname,
+        "POSTGRES_PORT": parsed.port,
+        "POSTGRES_DB": parsed.path.lstrip("/"),
+        "POSTGRES_USER": parsed.username,
+        "POSTGRES_PASSWORD": parsed.password,
+        "KAFKA_BOOTSTRAP_SERVERS": kafka_bootstrap,
+        "KAFKA_INPUT_TOPIC": settings.KAFKA_INPUT_TOPIC,
+        "KAFKA_SUMMARY_TOPIC": settings.KAFKA_SUMMARY_TOPIC,
+        "KAFKA_CLASSIFICATION_TOPIC": settings.KAFKA_CLASSIFICATION_TOPIC,
+    }
     print("Use these environment values for the service:")
-    print(f"POSTGRES_HOST={parsed.hostname}")
-    print(f"POSTGRES_PORT={parsed.port}")
-    print(f"POSTGRES_DB={parsed.path.lstrip('/')}")
-    print(f"POSTGRES_USER={parsed.username}")
-    print(f"POSTGRES_PASSWORD={parsed.password}")
-    print(f"KAFKA_BOOTSTRAP_SERVERS={kafka_bootstrap}")
-    print(f"KAFKA_INPUT_TOPIC={settings.KAFKA_INPUT_TOPIC}")
-    print(f"KAFKA_SUMMARY_TOPIC={settings.KAFKA_SUMMARY_TOPIC}")
-    print(f"KAFKA_CLASSIFICATION_TOPIC={settings.KAFKA_CLASSIFICATION_TOPIC}")
+    for key, value in values.items():
+        print(f"{key}={value}")
+    print("\nCopy-paste exports:")
+    for key, value in values.items():
+        print(f"export {key}={value}")
 
 
 if __name__ == "__main__":

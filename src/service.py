@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 
 from psycopg2 import errors
 
+from src.enums import ProcessingStatus
 from src.models import AIProcessingResult, ConsumedKafkaMessage, EmailMessage, SourceMetadata, StoredEmailResult
 from src.processing import EmailProcessor
 from src.repository import EmailProcessingRepository
@@ -36,7 +37,7 @@ class EmailProcessingService:
         metadata = record.source_metadata
         existing = self._repository.get_by_source(metadata)
         if existing is not None:
-            self._publish_if_processed(existing)
+            self._handle_existing(existing)
             return
 
         email: EmailMessage | None = None
@@ -46,8 +47,10 @@ class EmailProcessingService:
             stored = self._save_processed_or_load_duplicate(metadata, email, result)
         except Exception as exc:
             stored = self._save_failed_or_load_duplicate(metadata, email, exc)
+            self._handle_existing(stored)
+            return
 
-        self._publish_if_processed(stored)
+        self._handle_existing(stored)
 
     def _save_processed_or_load_duplicate(
         self,
@@ -80,7 +83,8 @@ class EmailProcessingService:
             raise RuntimeError("Duplicate detected but no stored record was found.")
         return existing
 
-    def _publish_if_processed(self, record: StoredEmailResult) -> None:
-        """Publish only successful processing results."""
-        if record.status == "processed":
+    def _handle_existing(self, record: StoredEmailResult) -> None:
+        """Handle a stored record based on its current state."""
+        if record.status is ProcessingStatus.PENDING_PUBLISH:
             self._publisher.publish(record)
+            self._repository.mark_completed(record.source_metadata)

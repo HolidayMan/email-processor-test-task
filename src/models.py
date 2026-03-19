@@ -1,13 +1,10 @@
 """Shared application models."""
 
 from datetime import datetime
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
-
-ClassificationLabel = Literal["important", "promotional", "notification", "spam", "other"]
-ProcessingStatus = Literal["processed", "failed"]
+from src.enums import ClassificationLabel, ProcessingStatus
 
 
 class EmailMessage(BaseModel):

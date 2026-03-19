@@ -7,6 +7,7 @@ import psycopg2
 import pytest
 from kafka import KafkaConsumer
 
+from src.enums import ClassificationLabel, KafkaAutoOffsetReset, LLMProvider
 from src.kafka_consumer import KafkaConsumerRunner, KafkaResultPublisher, build_kafka_consumer, build_kafka_producer
 from src.llm import LLMClient
 from src.models import AIProcessingResult, EmailMessage
@@ -22,7 +23,10 @@ class StubLLMClient(LLMClient):
 
     def __init__(self, result: AIProcessingResult | None = None, error: Exception | None = None) -> None:
         """Initialize the stub."""
-        self._result = result or AIProcessingResult(classification="notification", summary="Stub summary.")
+        self._result = result or AIProcessingResult(
+            classification=ClassificationLabel.NOTIFICATION,
+            summary="Stub summary.",
+        )
         self._error = error
 
     def analyze_email(self, email: EmailMessage, body: str) -> AIProcessingResult:
@@ -52,13 +56,13 @@ def build_settings(
         KAFKA_SUMMARY_TOPIC=topics["summary"],
         KAFKA_CLASSIFICATION_TOPIC=topics["classification"],
         KAFKA_CONSUMER_GROUP=f"group-{topics['input']}",
-        KAFKA_AUTO_OFFSET_RESET="earliest",
+        KAFKA_AUTO_OFFSET_RESET=KafkaAutoOffsetReset.EARLIEST,
         KAFKA_MAX_POLL_RECORDS=10,
         KAFKA_POLL_TIMEOUT_MS=10_000,
         KAFKA_PUBLISH_TIMEOUT_SECONDS=10,
         KAFKA_TOPIC_PARTITIONS=1,
         BLOB_ROOT=blob_root,
-        LLM_PROVIDER="openai",
+        LLM_PROVIDER=LLMProvider.OPENAI,
         OPENAI_API_KEY="test-key",
         OPENAI_MODEL="gpt-4.1-mini",
         OPENAI_BASE_URL="",
@@ -148,7 +152,7 @@ def test_service_processes_message_end_to_end(
         assert row == (
             "notification",
             "Stub summary.",
-            "processed",
+            "completed",
             ["finance@example.com"],
             "Quarterly report",
             "emails/report.txt",

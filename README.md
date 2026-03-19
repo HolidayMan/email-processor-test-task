@@ -14,6 +14,8 @@ uv run python run_infra.py
 
 `run_infra.py` starts PostgreSQL and Kafka with Testcontainers, applies `init.sql`, creates the required topics, and prints the effective connection values. Keep it running while the service works.
 
+Use the exact `KAFKA_BOOTSTRAP_SERVERS` printed by `run_infra.py`. If you restart the script, the mapped Kafka port changes, and using an old port will cause `NoBrokersAvailable`.
+
 ## Blob data
 
 Repository includes extra manual-test bodies in `blobs/emails/`.
@@ -29,14 +31,15 @@ uv run python main.py
 ```bash
 uv run python - <<'PY'
 import json
+import os
 from kafka import KafkaProducer
 
 producer = KafkaProducer(
-    bootstrap_servers="localhost:9092",
+    bootstrap_servers=os.environ["KAFKA_BOOTSTRAP_SERVERS"],
     value_serializer=lambda value: json.dumps(value).encode("utf-8"),
 )
 producer.send(
-    "email.processing.input",
+    os.environ.get("KAFKA_INPUT_TOPIC", "email.processing.input"),
     value={
         "recipients": ["finance@example.com"],
         "subject": "Quarterly report",
@@ -53,12 +56,13 @@ PY
 ```bash
 uv run python - <<'PY'
 import json
+import os
 from kafka import KafkaConsumer
 
 consumer = KafkaConsumer(
-    "email.processing.summary",
-    "email.processing.classification",
-    bootstrap_servers="localhost:9092",
+    os.environ.get("KAFKA_SUMMARY_TOPIC", "email.processing.summary"),
+    os.environ.get("KAFKA_CLASSIFICATION_TOPIC", "email.processing.classification"),
+    bootstrap_servers=os.environ["KAFKA_BOOTSTRAP_SERVERS"],
     auto_offset_reset="earliest",
     enable_auto_commit=False,
     group_id="manual-result-reader",
