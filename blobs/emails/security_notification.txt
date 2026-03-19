@@ -1,0 +1,5 @@
+Dear user,
+
+We detected a new sign-in to your account from a device in Berlin at 07:14 UTC. If this was not you, reset your password immediately and review recent account activity.
+
+Security Bot
