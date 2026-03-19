@@ -1,0 +1,80 @@
+[project]
+name = "email-processing-test"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "ruff>=0.15.6",
+]
+
+[tool.ruff]
+line-length = 120
+# https://beta.ruff.rs/docs/rules/ for the latest.
+# Common sets:
+#   E, W   (pycodestyle errors/warnings)
+#   F      (pyflakes)
+#   B      (flake8-bugbear)
+#   ANN    (flake8-annotations: ensures type-hint coverage)
+#   I      (isort: import sorting)
+#   D      (pydocstyle: docstring conventions)
+#   N      (pep8-naming: naming conventions)
+#   C4     (flake8-comprehensions: simpler comprehensions)
+#   SIM    (flake8-simplify: simpler Python constructs)
+#   Q      (flake8-quotes: enforce consistent string quotes)
+#   TCH    (flake8-type-checking: best practices for type-checking imports)
+#   TRY    (flake8-blind-except: find blind except statements)
+#   RUF100 (flake8-mutable: guard against mutable default arguments)
+lint.select = [
+    "E",
+    "W",
+    "F",
+    "B",
+    "ANN",  # Type annotation checks
+    "I",
+    "D",
+    "N",
+    "C4",   # Comprehension simplification
+    "SIM",  # Additional simplifications
+    "Q",    # Quotes consistency
+    "TCH",  # Type-checking import best practices
+    "TRY",  # Catch blind except blocks
+    "RUF100",    # Disallow mutable default args
+]
+lint.ignore = [
+    # Disable the conflicting docstring checks you don't want
+    "D203",  # Conflicts with D211
+    "D213",  # Conflicts with D212
+    "D100",  # Missing docstring in public module (not required)
+    "B008",  # Do not perform calls in argument defaults
+    "B024", # Do not raise an error when ABC class has no any abstractmethod
+    "B904",  # Do not perform calls in argument defaults
+    "TRY003",  # Catching too general exception Exception
+    "D106",  # Missing docstring in public nested class (not required)
+    "D104",  # Missing docstring in public package (not required)
+    "D105",  # Missing docstring in magic method (not required)
+]
+# Exclude directories that don't need linting.
+lint.exclude = [
+    ".git",
+    ".pytest_cache",
+    "__pycache__",
+    "venv",
+    ".venv",
+    "versions",
+    "dist",
+    "build",
+    "./tests/*",
+]
+
+[tool.ruff.lint.isort]
+lines-after-imports = 2
+combine-as-imports = true
+split-on-trailing-comma = false
+force-single-line = false
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.uv.sources]
+
